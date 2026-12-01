@@ -15,6 +15,9 @@ function getSearchQuery() {
 if (searchInput) {
     searchInput.addEventListener("input", async (e) => {
         const queryVal = e.target.value.trim();
+        categoryOffsets.english = 0;
+        categoryOffsets.hindi = 0;
+        categoryOffsets.gujarati = 0;
         await fetchAndRenderBooks(queryVal);
     });
 }
@@ -446,9 +449,13 @@ function renderBooks(books, searchQuery = typeof getSearchQuery === 'function' ?
     function renderCategoryPanel(container, categoryKey) {
         if (!container) return;
         const list = grouped[categoryKey];
+        const parentWrapper = container.parentElement?.classList.contains('carousel-viewport')
+            ? container.parentElement.parentNode
+            : container.parentNode;
 
+        
         // Remove any previous arrow bar above this container
-        const existingNav = container.parentNode?.querySelector(`.carousel-nav[data-cat="${categoryKey}"]`);
+        const existingNav = parentWrapper?.querySelector(`.carousel-nav[data-cat="${categoryKey}"]`);
         if (existingNav) existingNav.remove();
 
         // Unwrap previous viewport cleanly before re-rendering
@@ -458,7 +465,9 @@ function renderBooks(books, searchQuery = typeof getSearchQuery === 'function' ?
             viewport.remove();
         }
 
-        if (!list || list.length === 0) {
+       if (!list || list.length === 0) {
+            const staleNav = parentWrapper?.querySelector(`.carousel-nav[data-cat="${categoryKey}"]`);
+            if (staleNav) staleNav.remove();
             container.innerHTML = '<p style="color: #666; font-style: italic;">No available books.</p>';
             return;
         }
