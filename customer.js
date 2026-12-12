@@ -1,15 +1,43 @@
 const SUPABASE_URL = 'https://pytevaitwaplegygdrix.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_oNa-nO0YT2UeJPsPTXQW9A_kgjDxzcB';
 
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const searchInput = document.getElementById("book-search-input");
-if (searchInput) {
-    searchInput.addEventListener("input", async (e) => {
-        const queryVal = e.target.value.trim();
-        await fetchAndRenderBooks(queryVal); // Passes "" if empty, fetching all books
-    });
+async function loadLoggedInCustomer() {
+  const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+
+  if (authError || !user) {
+    window.location.href = "index.html";
+    return;
+  }
+
+  // RLS enforces user_id = auth.uid(), and this fetches the linked customer row
+  const { data: customer, error } = await supabaseClient
+    .from("customer")
+    .select("*")
+    .eq("user_id", user.id)
+    .single();
+
+  if (error || !customer) {
+    alert("No customer profile linked to this account.");
+    return;
+  }
+
+  // Call your existing profile & transaction renderers here using `customer`
+  console.log("Loaded profile:", customer);
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadLoggedInCustomer();
+
+  const searchInput = document.getElementById("book-search-input");
+  if (searchInput) {
+    searchInput.addEventListener("input", async (e) => {
+      const queryVal = e.target.value.trim();
+      await fetchAndRenderBooks(queryVal);
+    });
+  }
+});
 
 function highlightText(text, query, color) {
     if (!query || !text) return text;
