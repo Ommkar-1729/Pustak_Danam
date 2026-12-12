@@ -92,16 +92,14 @@
         const customerInputEl = document.getElementById("target-customer-id");
         const setCustomerBtnEl = document.getElementById("set-customer-btn");
 
-        setCustomerBtnEl.addEventListener("click", () => {
+        setCustomerBtnEl.addEventListener("click", async () => {
             const customerId = customerInputEl.value.trim();
             if (!customerId) {
                 alert("Please enter a valid Customer ID.");
                 return;
             }
-          document.getElementById("Customer_id_display").textContent = customerId;
-            // Replace these comments with your actual script.js function names:
-            // await fetchAndRenderCustomer(customerId);
-            // await fetchAndRenderBorrowedBooks(customerId);
+            document.getElementById("Customer_id_display").textContent = customerId;
+            await window.setActiveCustomer(customerId);
         });
 
         customerInputEl.addEventListener("keydown", (e) => {
