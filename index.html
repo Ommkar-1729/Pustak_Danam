@@ -141,6 +141,25 @@
             </div>    
             <button type="submit">Login</button>
         </form>
+        <div id="activation-box" style="margin-top: 20px; padding: 16px; border: 1px solid #d1d5db; border-radius: 8px;">
+            <h3 style="font-size: 1rem; margin-bottom: 10px;">First-Time Account Activation</h3>
+            <form id="activateForm" onsubmit="handleActivate(event)">
+                <div class="form-group">
+                    <label for="activateCustomerId">Customer ID</label>
+                    <input type="text" id="activateCustomerId" placeholder="e.g. CUST-010" required>
+                </div>
+                <div class="form-group">
+                    <label for="activateEmail">Registered Email</label>
+                    <input type="email" id="activateEmail" placeholder="e.g. member@example.com" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="activatePassword">Create Password</label>
+                    <input type="password" id="activatePassword" placeholder="At least 6 characters" required autocomplete="new-password">
+                </div>
+                <button type="submit">Activate Account</button>
+            </form>
+        </div>
+
         <p class="dev-footer">
             Pustak Danam • Built by <a href="https://github.com/Ommkar-1729" target="_blank" rel="noopener">Ommkar-1729</a>
         </p>
@@ -193,8 +212,7 @@
             }
           
         });
-          
-       async function handleLogin(event) {
+        async function handleLogin(event) {
             event.preventDefault();
             const emailInput = document.getElementById('customerEmail');
             const passwordInput = document.getElementById('customerPassword');
@@ -208,6 +226,34 @@
             }
             errorMsg.style.display = 'none';
             await signInWithEmail(email, password, false);
+        }
+          
+       async function handleActivate(event) {
+            event.preventDefault();
+            const customerId = document.getElementById("activateCustomerId").value.trim();
+            const email = document.getElementById("activateEmail").value.trim();
+            const password = document.getElementById("activatePassword").value;
+
+            if (!customerId || !email || !password) {
+                alert("Please fill in Customer ID, Email, and Password.");
+                return;
+            }
+
+            const { error } = await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: { customer_id: customerId }
+                }
+            });
+
+            if (error) {
+                alert("Activation failed: " + error.message);
+                return;
+            }
+
+            alert("Account activated! You can now sign in with your email and password.");
+            event.target.reset();
         }
     </script>
 
