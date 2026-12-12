@@ -1,90 +1,105 @@
-const SUPABASE_URL = 'https://pytevaitwaplegygdrix.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_oNa-nO0YT2UeJPsPTXQW9A_kgjDxzcB';
+let currentCustomerId = "";
+let borrowedBookIds = new Set();
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const searchInput = document.getElementById("book-search-input");
 
-async function loadLoggedInCustomer() {
-  const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
-
-  if (authError || !user) {
-    window.location.href = "index.html";
-    return;
-  }
-
-  // RLS enforces user_id = auth.uid(), and this fetches the linked customer row
-  const { data: customer, error } = await supabaseClient
-    .from("customer")
-    .select("*")
-    .eq("user_id", user.id)
-    .single();
-
-  if (error || !customer) {
-    alert("No customer profile linked to this account.");
-    return;
-  }
-
-  // Call your existing profile & transaction renderers here using `customer`
-  console.log("Loaded profile:", customer);
+function getSearchQuery() {
+    return searchInput ? searchInput.value.trim() : "";
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  loadLoggedInCustomer();
+async function loadLoggedInCustomer() {
+    const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
 
-  const searchInput = document.getElementById("book-search-input");
-  if (searchInput) {
-    searchInput.addEventListener("input", async (e) => {
-      const queryVal = e.target.value.trim();
-      await fetchAndRenderBooks(queryVal);
-    });
-  }
-});
+    if (authError || !user) {
+        window.location.href = "index.html";
+        return null;
+    }
+
+    const { data: customer, error } = await supabaseClient
+        .from("customer")
+        .select("*")
+        .eq("user_id", user.id)
+        .single();
+
+    if (error || !customer) {
+        await supabaseClient.auth.signOut();
+        alert("No customer profile linked to this account.");
+        window.location.href = "index.html";
+        return null;
+    }
+
+    if (customer.is_active === false) {
+        await supabaseClient.auth.signOut();
+        alert("Your account is currently inactive. Please contact the library manager.");
+        window.location.href = "index.html";
+        return null;
+    }
+
+    return customer;
+}
 
 function highlightText(text, query, color) {
     if (!query || !text) return text;
     const escaped = query.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
     const regex = new RegExp(`(${escaped})`, 'gi');
     const bgColor = color === 'yellow' ? '#ffeb3b' : '#ffc0cb';
-    return text.replace(regex, `<mark style="background-color: ${bgColor} !important; color: #000 !important; padding: 0 2px; border-radius: 2px;">$1</mark>`);
+    return String(text).replace(
+        regex,
+        `<mark style="background-color: ${bgColor} !important; color: #000 !important; padding: 0 2px; border-radius: 2px;">$1</mark>`
+    );
 }
-
-
-
-let currentCustomerId = "CUST-001";
-let borrowedBookIds = new Set();
-const customerPhoto = document.getElementById("customer-photo");
-const profileInput = document.getElementById("profile-pic-input");
 
 const backBtn = document.getElementById("back-to-login-btn");
 if (backBtn) {
-    backBtn.addEventListener("click", () => {
+    backBtn.addEventListener("click", async () => {
+        await supabaseClient.auth.signOut();
         window.location.href = "index.html";
     });
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    currentCustomerId = urlParams.get("id") || "CUST-001";
+    const customer = await loadLoggedInCustomer();
+    if (!customer) return;
+
+    currentCustomerId = customer.customer_id;
 
     const idDisplay = document.getElementById("Customer_id_display");
+    const nameEl = document.getElementById("customer-name");
+    const emailEl = document.getElementById("customer-email");
+    const phoneEl = document.getElementById("customer-phone");
+    const photoEl = document.getElementById("customer-photo");
+
     if (idDisplay) idDisplay.textContent = currentCustomerId;
+    if (nameEl) nameEl.textContent = customer.customer_name || "N/A";
+    if (emailEl) emailEl.textContent = customer.email_id || "N/A";
+    if (phoneEl) phoneEl.textContent = customer.contact || "N/A";
+    if (photoEl) photoEl.src = customer.photo || "images/Omkar.jpeg";
 
-    if (searchInput) searchInput.value = "";
+    if (searchInput) {
+        searchInput.value = "";
+        searchInput.addEventListener("input", async (e) => {
+            const queryVal = e.target.value.trim();
+            categoryOffsets.english = 0;
+            categoryOffsets.hindi = 0;
+            categoryOffsets.gujarati = 0;
+            await fetchAndRenderBooks(queryVal);
+        });
+    }
 
-   await fetchCustomerDetails(currentCustomerId);
-await fetchAndRenderBorrowedBooks(currentCustomerId);
-await fetchAndRenderBooks(searchInput ? searchInput.value.trim() : "");
+    await fetchAndRenderBorrowedBooks(currentCustomerId);
+    await fetchAndRenderBooks("");
 
     supabaseClient
         .channel('library-realtime-sync')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'book' }, () => {
-            fetchAndRenderBooks();
+            fetchAndRenderBooks(getSearchQuery());
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'customer' }, () => {
             fetchCustomerDetails(currentCustomerId);
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'transaction' }, () => {
-            fetchAndRenderBooks();
-            fetchCustomerDetails(currentCustomerId);
+            fetchAndRenderBooks(getSearchQuery());
+            fetchAndRenderBorrowedBooks(currentCustomerId);
         })
         .subscribe();
 });
@@ -93,13 +108,20 @@ async function fetchCustomerDetails(customerId) {
     try {
         const { data: customerData, error: customerError } = await supabaseClient
             .from('customer')
-            .select('customer_name, email_id, contact, photo')
+            .select('customer_name, email_id, contact, photo, is_active')
             .eq('customer_id', customerId)
             .single();
 
         if (customerError) throw customerError;
 
         if (customerData) {
+            if (customerData.is_active === false) {
+                await supabaseClient.auth.signOut();
+                alert("Your account has been deactivated by the library manager.");
+                window.location.href = "index.html";
+                return;
+            }
+
             const idDisplay = document.getElementById("Customer_id_display");
             const nameEl = document.getElementById("customer-name");
             const emailEl = document.getElementById("customer-email");
@@ -577,14 +599,10 @@ function renderBooks(books, searchQuery = "") {
     saveCropBtn.addEventListener("click", async () => {
         if (!loadedImage) return;
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const activeCustomerId =
-            (typeof currentCustomerId !== "undefined" && currentCustomerId) ||
-            urlParams.get("customer_id") ||
-            urlParams.get("id");
+        const activeCustomerId = typeof currentCustomerId !== "undefined" ? currentCustomerId : "";
 
         if (!activeCustomerId) {
-            alert("Customer ID not found in URL.");
+            alert("Customer profile not loaded.");
             return;
         }
 
