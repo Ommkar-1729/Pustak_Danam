@@ -23,6 +23,41 @@
             min-height: 100vh;
         }
 
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-wrapper input {
+            width: 100%;
+            padding-right: 2.75rem;
+        }
+
+        .toggle-password-btn {
+            position: absolute;
+            right: 0.65rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: auto !important;
+            padding: 0.25rem !important;
+            background: transparent !important;
+            color: #6b7280 !important;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .toggle-password-btn:hover {
+            color: #1f2937 !important;
+            background: transparent !important;
+        }
+
+        .toggle-password-btn.active {
+            color: #2563eb !important;
+        }
+
         .login-card {
             background: #ffffff;
             padding: 2.5rem;
@@ -124,7 +159,15 @@
         <div class="login-container" style="margin-top: 20px; padding: 20px; border: 1px solid #ccc; border-radius: 6px;">
     <h3>Manager Portal</h3>
     <input type="email" id="manager-email-input" placeholder="Enter Manager Email" style="padding: 8px; width: 100%; margin-bottom: 10px;" autocomplete="email">
-    <input type="password" id="manager-password-input" placeholder="Enter Password" style="padding: 8px; width: 100%; margin-bottom: 10px;" autocomplete="current-password">
+   <div class="password-wrapper" style="margin-bottom: 10px;">
+        <input type="password" id="manager-password-input" placeholder="Enter Password" style="padding: 8px; padding-right: 38px; width: 100%; margin-bottom: 0;" autocomplete="current-password">
+        <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('manager-password-input', this)" aria-label="Show password" title="Show/Hide password">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+        </button>
+    </div>
     <button type="button" id="manager-login-btn" style="padding: 8px 15px; background-color: #0275d8; color: white; border: none; border-radius: 4px; cursor: pointer; width: 100%;">Login as Manager</button>
         </div>
         
@@ -134,11 +177,20 @@
                 <label for="customerEmail">Customer Email</label>
                 <input type="email" id="customerEmail" placeholder="e.g. member@example.com" required autocomplete="email">
             </div>
-            <div class="form-group">
+           <div class="form-group">
                 <label for="customerPassword">Password</label>
-                <input type="password" id="customerPassword" placeholder="Enter your password" required autocomplete="current-password">
+                <div class="password-wrapper">
+                    <input type="password" id="customerPassword" placeholder="Enter your password" required autocomplete="current-password">
+                    <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('customerPassword', this)" aria-label="Show password" title="Show/Hide password">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
                 <div id="errorMsg" class="error-message">Please enter a valid email and password.</div>
-            </div>    
+            </div>
+            
             <button type="submit">Login</button>
         </form>
         <div id="activation-box" style="margin-top: 20px; padding: 16px; border: 1px solid #d1d5db; border-radius: 8px;">
@@ -154,7 +206,15 @@
                 </div>
                 <div class="form-group">
                     <label for="activatePassword">Create Password</label>
-                    <input type="password" id="activatePassword" placeholder="At least 6 characters" required autocomplete="new-password">
+                    <div class="password-wrapper">
+                        <input type="password" id="activatePassword" placeholder="At least 6 characters" required autocomplete="new-password">
+                        <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('activatePassword', this)" aria-label="Show password" title="Show/Hide password">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
                 <button type="submit">Activate Account</button>
             </form>
@@ -169,6 +229,16 @@
         const SUPABASE_URL = 'https://pytevaitwaplegygdrix.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_oNa-nO0YT2UeJPsPTXQW9A_kgjDxzcB';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+
+            const isHidden = input.type === "password";
+            input.type = isHidden ? "text" : "password";
+            btn.classList.toggle("active", isHidden);
+            btn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+        }
 
          async function signInWithEmail(email, password, requireManager = false) {
             const { data, error } = await supabaseClient.auth.signInWithPassword({
