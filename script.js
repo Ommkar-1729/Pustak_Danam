@@ -1,8 +1,3 @@
-const SUPABASE_URL = 'https://pytevaitwaplegygdrix.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_oNa-nO0YT2UeJPsPTXQW9A_kgjDxzcB';
-
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
 let currentCustomerId = "";
 let borrowedBookIds = new Set();
 
@@ -35,40 +30,50 @@ function highlightText(text, query, color) {
 
 const backBtn = document.getElementById("back-to-login-btn");
 if (backBtn) {
-    backBtn.addEventListener("click", () => {
+    backBtn.addEventListener("click", async () => {
+        await supabaseClient.auth.signOut();
         window.location.href = "index.html";
     });
 }
 
-document.addEventListener("DOMContentLoaded", async () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const urlCustomerId = urlParams.get("customer_id");
-
+    async function setActiveCustomer(rawCustomerId) {
+    const cleanedId = String(rawCustomerId || "").trim();
     const customerIdDisplay = document.getElementById("Customer_id_display");
 
-    if (!urlCustomerId || !urlCustomerId.trim()) {
+    if (!cleanedId) {
         currentCustomerId = "";
         displayNoData();
         if (customerIdDisplay) {
             customerIdDisplay.textContent = "Select a Customer ID above";
         }
-        await fetchAndRenderBooks("");
         return;
     }
 
-    // Assign to outer currentCustomerId (no shadowing)
-    currentCustomerId = urlCustomerId.trim();
-
+    currentCustomerId = cleanedId;
     if (customerIdDisplay) {
         customerIdDisplay.textContent = currentCustomerId;
     }
-
     if (searchInput) {
         searchInput.value = "";
     }
 
     await fetchCustomerDetails(currentCustomerId);
     await fetchAndRenderBorrowedBooks(currentCustomerId);
+    await fetchAndRenderBooks("");
+}
+
+window.setActiveCustomer = setActiveCustomer;
+
+document.addEventListener("DOMContentLoaded", async () => {
+    const ok = typeof guardManagerPage === "function" ? await guardManagerPage() : true;
+    if (!ok) return;
+
+    const customerIdDisplay = document.getElementById("Customer_id_display");
+    currentCustomerId = "";
+    displayNoData();
+    if (customerIdDisplay) {
+        customerIdDisplay.textContent = "Select a Customer ID above";
+    }
     await fetchAndRenderBooks("");
 
     supabaseClient
