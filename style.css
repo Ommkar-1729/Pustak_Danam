@@ -6,20 +6,19 @@
 
 .customer_info {
     width: 300px;
-    height: 300px;
+    min-height: 300px;
+    height: auto;
     max-width: 100%;
     padding: 16px;
     border: 1px solid #ddd;
     border-radius: 8px;
     background: #fff;
-    
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
-    overflow-y: auto;
 }
 #customer-borrowed-row {
     display: flex;
