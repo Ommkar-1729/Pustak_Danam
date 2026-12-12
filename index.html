@@ -23,6 +23,50 @@
             min-height: 100vh;
         }
 
+        .activation-trigger-row {
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            color: #4b5563;
+            text-align: center;
+        }
+
+        .inline-link-btn {
+            display: inline !important;
+            width: auto !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: none !important;
+            color: #2563eb !important;
+            font-size: inherit;
+            font-weight: 600;
+            text-decoration: underline;
+            cursor: pointer;
+            border: none;
+        }
+
+        .inline-link-btn:hover {
+            color: #1d4ed8 !important;
+            background: none !important;
+        }
+
+        .portal-footer {
+            margin-top: 1.25rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid #e5e7eb;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .portal-footer a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .portal-footer a:hover {
+            text-decoration: underline;
+        }
         .password-wrapper {
             position: relative;
             width: 100%;
@@ -189,7 +233,14 @@
 
     <!-- Top Row: Customer & Manager Portals Side-by-Side -->
     <div class="auth-top-grid">
+        
         <!-- Customer Login Card -->
+        <div class="activation-trigger-row" id="openActivationRow">
+            New customer?
+            <button type="button" id="openActivationLink" class="inline-link-btn">Sign-in</button>
+            for first-time account activation.
+        </div>
+        
         <section class="auth-card" aria-label="Customer Portal">
             <h2>Customer Portal</h2>
             <form id="customerLoginForm">
@@ -243,9 +294,13 @@
         </section>
     </div>
 
-    <!-- Bottom Section: First-Time Account Activation -->
-    <section class="auth-card" aria-label="First-Time Account Activation">
-        <h2>First-Time Account Activation</h2>
+<!-- Bottom Section: First-Time Account Activation (Hidden until Sign-in link is clicked) -->
+    <section id="activationSection" class="auth-card" aria-label="First-Time Account Activation" style="display: none; margin-top: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h2 style="margin: 0;">First-Time Account Activation</h2>
+            <button type="button" id="backToLoginViewLink" class="inline-link-btn">Back to Login</button>
+        </div>
+
         <form id="activateAccountForm">
             <div class="form-group">
                 <label for="activateCustomerId">Customer ID</label>
@@ -273,6 +328,11 @@
             <button type="submit" id="activateBtn">Activate Account</button>
         </form>
     </section>
+
+    <!-- Footer Directly Below the Portal Grid -->
+    <footer class="portal-footer">
+        Pustak Danam • Built by <a href="https://github.com/Ommkar-1729" target="_blank" rel="noopener noreferrer">Ommkar-1729</a>
+    </footer>
 </div>
         <p class="dev-footer">
             Pustak Danam • Built by <a href="https://github.com/Ommkar-1729" target="_blank" rel="noopener">Ommkar-1729</a>
@@ -293,6 +353,36 @@
             btn.classList.toggle("active", isHidden);
             btn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
         }
+
+        const openActivationLink = document.getElementById("openActivationLink");
+const backToLoginViewLink = document.getElementById("backToLoginViewLink");
+const activationSection = document.getElementById("activationSection");
+const activateAccountForm = document.getElementById("activateAccountForm");
+
+function showActivationPanel() {
+    if (!activationSection) return;
+    activationSection.style.display = "block";
+    activationSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    document.getElementById("activateCustomerId")?.focus();
+}
+
+function returnToLoginPortal(prefillEmail = "") {
+    if (activationSection) {
+        activationSection.style.display = "none";
+    }
+    if (activateAccountForm) {
+        activateAccountForm.reset();
+    }
+    const emailInput = document.getElementById("customerEmail");
+    if (emailInput && prefillEmail) {
+        emailInput.value = prefillEmail;
+    }
+    document.querySelector(".auth-top-grid")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    emailInput?.focus();
+}
+
+openActivationLink?.addEventListener("click", showActivationPanel);
+backToLoginViewLink?.addEventListener("click", () => returnToLoginPortal());
 
          async function signInWithEmail(email, password, requireManager = false) {
             const { data, error } = await supabaseClient.auth.signInWithPassword({
