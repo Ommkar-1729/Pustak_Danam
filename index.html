@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Customer Login</title>
+    <title>Pustak Danam | Library Management Portal by Ommkar-1729</title>
+    <meta name="description" content="Pustak Danam is a digital library catalog and book circulation management portal built by Ommkar-1729.">
+    <link rel="canonical" href="https://ommkar-1729.github.io/Pustak_Danam/">
     <style>
         * {
             margin: 0;
@@ -41,6 +43,12 @@
             font-size: 0.875rem;
             text-align: center;
             margin-bottom: 1.5rem;
+        }
+        .brand-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 0.25rem;
         }
 
         .form-group {
@@ -97,11 +105,18 @@
         button:active {
             background-color: #1e40af;
         }
+        .dev-footer {
+            margin-top: 1.25rem;
+            margin-bottom: 0 !important;
+            font-size: 0.8rem !important;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
 
     <div class="login-card">
+        <h1 class="brand-title">Pustak Danam</h1>
         <h2>Customer Portal</h2>
         <p>Enter your Customer ID to continue</p>
 
@@ -111,6 +126,7 @@
     <input type="password" id="manager-password-input" placeholder="Enter Password" style="padding: 8px; width: 100%; margin-bottom: 10px;">
     <button type="button" id="manager-login-btn" style="padding: 8px 15px; background-color: #0275d8; color: white; border: none; border-radius: 4px; cursor: pointer; width: 100%;">Login as Manager</button>
 </div>
+        
         
         <form id="loginForm" onsubmit="handleLogin(event)">
             <div class="form-group">
@@ -127,6 +143,9 @@
             
             <button type="submit">Login</button>
         </form>
+        <p class="dev-footer">
+            Pustak Danam • Built by <a href="https://github.com/Ommkar-1729" target="_blank" rel="noopener">Ommkar-1729</a>
+        </p>
     </div>
 
     <script>
