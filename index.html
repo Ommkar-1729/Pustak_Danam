@@ -46,14 +46,19 @@
         }
 
         .auth-top-grid {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 1.25rem;
             align-items: stretch;
-            flex-wrap: wrap;
+        }
+
+        @media (max-width: 680px) {
+            .auth-top-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .auth-card {
-            flex: 1 1 320px;
             min-width: 0;
             border: 1px solid #d1d5db;
             border-radius: 10px;
@@ -265,12 +270,7 @@
             </section>
         </div>
 
-        <!-- Activation Trigger Below the Portal Grid -->
-        <div class="activation-trigger-row" id="openActivationRow">
-            New customer?
-            <button type="button" id="openActivationLink" class="inline-link-btn">Sign-in</button>
-            for first-time account activation.
-        </div>
+       
 
         <!-- First-Time Account Activation (Hidden until Sign-in link is clicked) -->
         <section id="activationSection" class="auth-card" aria-label="First-Time Account Activation" style="display: none; margin-top: 1.25rem;">
@@ -310,6 +310,8 @@
         <!-- Footer Directly Below the Portal Grid -->
         <footer class="portal-footer">
             Pustak Danam • Built by <a href="https://github.com/Ommkar-1729" target="_blank" rel="noopener noreferrer">Ommkar-1729</a>
+            <span style="margin: 0 0.4rem;">|</span>
+            <button type="button" id="openActivationLink" class="inline-link-btn">Sign-in</button>
         </footer>
     </div>
 
