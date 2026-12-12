@@ -106,12 +106,41 @@ function renderCustomer(customer, customerId) {
     const emailEl = document.getElementById("customer-email");
     const phoneEl = document.getElementById("customer-phone");
     const photoEl = document.getElementById("customer-photo");
+    const statusEl = document.getElementById("customer-status-display");
+    const toggleBtn = document.getElementById("toggle-active-btn");
 
     if (idEl && customerId) idEl.textContent = customerId;
     if (nameEl) nameEl.textContent = customer.customer_name || "N/A";
     if (emailEl) emailEl.textContent = customer.email_id || "N/A";
     if (phoneEl) phoneEl.textContent = customer.contact || "N/A";
     if (photoEl) photoEl.src = customer.photo || "images/Omkar.jpeg";
+
+    const isActive = Boolean(customer.is_active);
+    if (statusEl) {
+        statusEl.textContent = isActive ? "Active" : "Inactive";
+    }
+    if (toggleBtn) {
+        toggleBtn.style.display = "inline-block";
+        toggleBtn.textContent = isActive ? "Deactivate Customer" : "Activate Customer";
+        toggleBtn.style.backgroundColor = isActive ? "#d9534f" : "#28a745";
+        toggleBtn.onclick = async () => {
+            toggleBtn.disabled = true;
+            try {
+                const { error } = await supabaseClient
+                    .from("customer")
+                    .update({ is_active: !isActive })
+                    .eq("customer_id", customerId);
+
+                if (error) {
+                    alert("Failed to update status: " + error.message);
+                    return;
+                }
+                await fetchCustomerDetails(customerId);
+            } finally {
+                toggleBtn.disabled = false;
+            }
+        };
+    }
 }
 
 function displayNoData() {
@@ -120,6 +149,8 @@ function displayNoData() {
     const emailEl = document.getElementById("customer-email");
     const phoneEl = document.getElementById("customer-phone");
     const photoEl = document.getElementById("customer-photo");
+    const statusEl = document.getElementById("customer-status-display");
+    const toggleBtn = document.getElementById("toggle-active-btn");
     const borrowedContainer = document.getElementById("borrowed-books-container");
 
     if (idEl) idEl.textContent = "No data found";
@@ -127,6 +158,11 @@ function displayNoData() {
     if (emailEl) emailEl.textContent = "No data found";
     if (phoneEl) phoneEl.textContent = "No data found";
     if (photoEl) photoEl.src = "images/Omkar.jpeg";
+    if (statusEl) statusEl.textContent = "--";
+    if (toggleBtn) {
+        toggleBtn.style.display = "none";
+        toggleBtn.onclick = null;
+    }
     if (borrowedContainer) {
         borrowedContainer.innerHTML = '<p style="color: #666; font-style: italic;">No active customer selected.</p>';
     }
@@ -136,7 +172,7 @@ async function fetchCustomerDetails(customerId) {
     try {
         const { data: customerData, error: customerError } = await supabaseClient
             .from('customer')
-            .select('customer_name, email_id, contact, photo')
+            .select('customer_name, email_id, contact, photo, is_active')
             .eq('customer_id', customerId)
             .single();
 
