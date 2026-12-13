@@ -238,9 +238,17 @@
                         </div>
                         <div id="errorMsg" class="error-message">Please enter a valid email and password.</div>
                     </div>
+                    <div style="text-align: right; margin-bottom: 1.15rem;">
+                        <button type="button" id="forgotPasswordLink" class="inline-link-btn" style="font-size: 0.85rem;">
+                            Forgot Password?
+                        </button>
+                    </div>
 
                     <button type="submit" id="loginBtn">Login</button>
                 </form>
+            <div id="forgotPasswordNote" style="display: none; margin-top: 1rem; padding: 0.75rem; background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 0.5rem; font-size: 0.85rem; color: #374151;">
+                    Forgot your password? Please contact the library manager with your <strong>Customer ID</strong> to reset it.
+                </div>
             </section>
 
             <!-- Manager Portal Card -->
@@ -342,6 +350,14 @@
             activationSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
             document.getElementById("activateCustomerId")?.focus();
         }
+        const forgotPasswordLink = document.getElementById("forgotPasswordLink");
+        const forgotPasswordNote = document.getElementById("forgotPasswordNote");
+
+        forgotPasswordLink?.addEventListener("click", () => {
+            if (!forgotPasswordNote) return;
+            const isVisible = forgotPasswordNote.style.display === "block";
+            forgotPasswordNote.style.display = isVisible ? "none" : "block";
+        });
 
         function returnToLoginPortal(prefillEmail = "") {
             if (activationSection) {
