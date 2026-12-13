@@ -146,7 +146,7 @@ const resetPwdBtn = document.getElementById("reset-password-btn");
         resetPwdBtn.style.display = customer.user_id ? "inline-block" : "none";
         resetPwdBtn.onclick = async () => {
             const newPwd = prompt(`Enter new password for ${customer.customer_name || customerId} (min 6 characters):`);
-            if (newPwd === null) return; // Manager clicked Cancel
+            if (newPwd === null) return;
 
             if (newPwd.trim().length < 6) {
                 alert("Password must be at least 6 characters.");
