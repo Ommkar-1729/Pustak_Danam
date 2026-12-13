@@ -140,10 +140,45 @@ function renderCustomer(customer, customerId) {
                 toggleBtn.disabled = false;
             }
         };
+}
+const resetPwdBtn = document.getElementById("reset-password-btn");
+    if (resetPwdBtn) {
+        resetPwdBtn.style.display = customer.user_id ? "inline-block" : "none";
+        resetPwdBtn.onclick = async () => {
+            const newPwd = prompt(`Enter new password for ${customer.customer_name || customerId} (min 6 characters):`);
+            if (newPwd === null) return; // Manager clicked Cancel
+
+            if (newPwd.trim().length < 6) {
+                alert("Password must be at least 6 characters.");
+                return;
+            }
+
+            resetPwdBtn.disabled = true;
+            try {
+                const { error } = await supabaseClient.rpc("manager_reset_customer_password", {
+                    target_customer_id: customerId,
+                    new_password: newPwd.trim()
+                });
+
+                if (error) {
+                    alert("Password reset failed: " + error.message);
+                    return;
+                }
+
+                alert(`Password updated successfully for ${customerId}.`);
+            } finally {
+                resetPwdBtn.disabled = false;
+            }
+        };
     }
 }
 
 function displayNoData() {
+    const resetPwdBtn = document.getElementById("reset-password-btn");
+    if (resetPwdBtn) {
+        resetPwdBtn.style.display = "none";
+        resetPwdBtn.onclick = null;
+    }
     const idEl = document.getElementById("Customer_id_display");
     const nameEl = document.getElementById("customer-name");
     const emailEl = document.getElementById("customer-email");
@@ -172,7 +207,7 @@ async function fetchCustomerDetails(customerId) {
     try {
         const { data: customerData, error: customerError } = await supabaseClient
             .from('customer')
-            .select('customer_name, email_id, contact, photo, is_active')
+            .select('customer_name, email_id, contact, photo, is_active, user_id')
             .eq('customer_id', customerId)
             .single();
 
